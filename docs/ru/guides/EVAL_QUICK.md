@@ -456,9 +456,42 @@ ping -c 2 1.1.1.3
 ping -c 2 1.1.1.4
 vtysh -c "show bgp summary"
 vtysh -c "show bgp l2vpn evpn route type multicast"
+vtysh -c "show bgp l2vpn evpn route type macip"
 exit
 
-# Ubuntu, после Start трёх хостов в GNS3
+# Ubuntu, OSPF Hello на любом роутере
+docker exec -it ID_sshevche-1 sh
+# внутри sshevche-1, окно не закрывать
+tcpdump -i eth0 -n proto ospf
+# Ctrl+C после строк OSPFv2 Hello, затем
+exit
+
+# Ubuntu, VXLAN ID = 10
+docker exec -it ID_sshevche-2 sh
+# внутри sshevche-2
+ip -d link show vxlan10
+vtysh -c "show evpn vni"
+exit
+
+# GNS3: Start только одного хоста (sshevche-1-host), IP не назначать
+# Ubuntu
+docker ps --format 'table {{.ID}}\t{{.Image}}\t{{.Names}}'
+
+# Ubuntu, если Type 2 не появился — поднять интерфейс без IP
+docker exec -it ID_sshevche-1-host sh
+# внутри sshevche-1-host
+ip link set eth0 up
+exit
+
+# Ubuntu
+docker exec -it ID_sshevche-1 sh
+# внутри sshevche-1
+vtysh -c "show bgp l2vpn evpn route type macip"
+vtysh -c "show evpn mac vni 10"
+exit
+
+# GNS3: Start остальных хостов
+# Ubuntu
 docker ps --format 'table {{.ID}}\t{{.Image}}\t{{.Names}}'
 
 # Ubuntu
